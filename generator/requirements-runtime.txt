@@ -1,0 +1,7 @@
+# Dependencies needed by src/ecommerce_generator at the current generator checkpoint.
+faker>=24,<40
+numpy>=1.26,<3
+pandas>=2.2,<3
+pyarrow>=16,<23
+PyYAML>=6.0.2,<7
+minio>=7.2,<8

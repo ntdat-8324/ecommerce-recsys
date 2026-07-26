@@ -1,0 +1,20 @@
+[project]
+name = "main-workdir"
+version = "0.1.0"
+description = "Synthetic e-commerce data platform for the mini coursework"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "apache-flink==2.2.1",
+    "confluent-kafka>=2.6,<3",
+    "delta-spark>=4.0,<4.1",
+    "deltalake>=1.5,<2",
+    "faker>=24,<40",
+    "minio>=7.2,<8",
+    "numpy>=1.26,<3",
+    "pandas>=2.2,<3",
+    "psycopg[binary]>=3.2,<4",
+    "pyarrow>=16,<23",
+    "pyspark>=4.0,<4.1",
+    "PyYAML>=6.0.2,<7",
+]
