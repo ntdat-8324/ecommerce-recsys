@@ -1,0 +1,22 @@
+# Runtime dependencies for the mini-coursework.
+# Source of truth: pyproject.toml. Regenerate this file from uv.lock before a release.
+
+# Synthetic data generator and offline files
+faker>=24,<40
+numpy>=1.26,<3
+pandas>=2.2,<3
+pyarrow>=16,<23
+PyYAML>=6.0.2,<7
+
+# Lakehouse batch processing: Spark 4 + Delta 4 is the Python 3.12-compatible pair.
+pyspark>=4.0,<4.1
+delta-spark>=4.0,<4.1
+deltalake>=1.5,<2
+
+# Streaming producer and PyFlink job
+confluent-kafka>=2.6,<3
+apache-flink==2.2.1
+
+# External stores used by the generator/pipeline
+minio>=7.2,<8
+psycopg[binary]>=3.2,<4

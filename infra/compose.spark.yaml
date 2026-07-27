@@ -1,0 +1,41 @@
+# Spark is isolated from the source and lakehouse services so this runtime can
+# be started only while a Spark transformation is being developed or executed.
+# Run it together with compose.yaml and infra/compose.offline.yaml.
+
+services:
+  spark-master:
+    image: apache/spark:4.0.1-python3
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master"]
+    environment:
+      SPARK_NO_DAEMONIZE: "true"
+    depends_on:
+      minio:
+        condition: service_healthy
+      hive-metastore:
+        condition: service_started
+    ports:
+      - "7077:7077"
+      - "8083:8080"
+      - "4040:4040"
+    volumes:
+      - ./infra/spark/conf/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
+      - ./pipelines/spark_jobs:/opt/spark_jobs:ro
+      - ./reports:/opt/reports
+    networks:
+      - coursework-net
+
+  spark-worker:
+    image: apache/spark:4.0.1-python3
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077", "--cores", "2", "--memory", "1g"]
+    environment:
+      SPARK_NO_DAEMONIZE: "true"
+    depends_on:
+      - spark-master
+    volumes:
+      - ./infra/spark/conf/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
+    networks:
+      - coursework-net
+
+networks:
+  coursework-net:
+    name: ecommerce-coursework-net

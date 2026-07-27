@@ -1,0 +1,61 @@
+name: ecommerce-coursework
+
+services:
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio-data:/data
+    networks:
+      - coursework-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9000/minio/health/live || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+      SOURCE_BUCKET: src-ecommerce-offline
+      LAKEHOUSE_BUCKET: lakehouse
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - >-
+        mc alias set local http://minio:9000 "$${MINIO_ROOT_USER}" "$${MINIO_ROOT_PASSWORD}"
+        && mc mb --ignore-existing "local/$${SOURCE_BUCKET}"
+        && mc mb --ignore-existing "local/$${LAKEHOUSE_BUCKET}"
+        && mc ls local
+    networks:
+      - coursework-net
+    restart: "no"
+
+  generator:
+    build:
+      context: .
+      dockerfile: generator/Dockerfile
+    image: ecommerce-generator:local
+    profiles: ["generator"]
+    volumes:
+      - ./data:/app/data
+      - ./reports:/app/reports
+
+networks:
+  coursework-net:
+    name: ecommerce-coursework-net
+
+volumes:
+  minio-data:
+    name: ecommerce-coursework-minio-data

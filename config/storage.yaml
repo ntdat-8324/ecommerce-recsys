@@ -1,0 +1,7 @@
+# Storage names and logical prefixes for the local MinIO layout.
+source_bucket: src-ecommerce-offline
+lakehouse_bucket: lakehouse
+historical_prefix: offline
+realtime_prefix: streaming
+bronze_prefix: bronze
+silver_prefix: silver
